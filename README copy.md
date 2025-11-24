@@ -1,0 +1,4 @@
+### Instalation
+```
+uv sync
+```

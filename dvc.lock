@@ -1,0 +1,105 @@
+schema: '2.0'
+stages:
+  data_split:
+    cmd: "python -m src.data_split --data_dir data --test_region REGION_1 --random_seed
+      42\n"
+    deps:
+    - path: params.yaml
+      hash: md5
+      md5: 2ce4396aea18889e1bf4adb99d8f9322
+      size: 369
+    - path: pool_data
+      hash: md5
+      md5: 27e269c61b5ad13d46b96479a82da61b.dir
+      size: 18999874
+      nfiles: 183
+    - path: src/data_split.py
+      hash: md5
+      md5: 8a80968d4f812697f696661a2a058fc5
+      size: 1452
+    params:
+      params.yaml:
+        data_split.data_dir: data
+        data_split.random_seed: 42
+        data_split.test_region: REGION_1
+    outs:
+    - path: data/test_data
+      hash: md5
+      md5: 1bb16eb1219b47a8bf711ade27c476e4.dir
+      size: 2087761
+      nfiles: 24
+    - path: data/train_data
+      hash: md5
+      md5: a28a7e4d342c27c1d7ad3c17ec1dfa7a.dir
+      size: 16905965
+      nfiles: 158
+  train:
+    cmd: "python -m src.train --train_data_dir data/train_data --random_seed 42 --valid_pct
+      0.1 --arch shufflenet_v2_x2_0 --img_size 256 --batch_size 8 --epochs 8 --base_lr
+      0.01\n"
+    deps:
+    - path: data/train_data
+      hash: md5
+      md5: a28a7e4d342c27c1d7ad3c17ec1dfa7a.dir
+      size: 16905965
+      nfiles: 158
+    - path: params.yaml
+      hash: md5
+      md5: 2ce4396aea18889e1bf4adb99d8f9322
+      size: 369
+    - path: src/train.py
+      hash: md5
+      md5: 0e8dddde0d053f22a4359a1a2bf1043b
+      size: 2599
+    params:
+      params.yaml:
+        train.arch: shufflenet_v2_x2_0
+        train.base_lr: 0.01
+        train.batch_size: 8
+        train.epochs: 8
+        train.img_size: 256
+        train.random_seed: 42
+        train.train_data_dir: data/train_data
+        train.valid_pct: 0.1
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: 05074be5c7366ce7c2951f0897943465
+      size: 209286
+    - path: models/model.pth
+      hash: md5
+      md5: 7bf6dfcb20505562e308f8d6d0d10efc
+      size: 164900
+  evaluate:
+    cmd: "python -m src.evaluate --test_data_dir data/test_data --model_dir models
+      --results_dir results/evaluate --n_samples_to_save 10\n"
+    deps:
+    - path: data/test_data
+      hash: md5
+      md5: 1bb16eb1219b47a8bf711ade27c476e4.dir
+      size: 2087761
+      nfiles: 24
+    - path: models/model.pkl
+      hash: md5
+      md5: 05074be5c7366ce7c2951f0897943465
+      size: 209286
+    - path: params.yaml
+      hash: md5
+      md5: 2ce4396aea18889e1bf4adb99d8f9322
+      size: 369
+    - path: src/evaluate.py
+      hash: md5
+      md5: d3a5ac07abda2bbd5059de7a21a5605f
+      size: 3614
+    params:
+      params.yaml:
+        evaluate.model_dir: models
+        evaluate.n_samples_to_save: 10
+        evaluate.results_dir: results/evaluate
+        evaluate.test_data_dir: data/test_data
+    outs:
+    - path: results/evaluate
+      hash: md5
+      md5: f9162dffa30846c05f3c125146f0d40b.dir
+      size: 1294999
+      nfiles: 10

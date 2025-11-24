@@ -1,0 +1,69 @@
+vars:
+  - params.yaml
+
+stages:
+  data_split:
+    cmd: >
+      python -m src.data_split
+      --data_dir ${data_split.data_dir}
+      --test_region ${data_split.test_region}
+      --random_seed ${data_split.random_seed}
+    deps:
+      - src/data_split.py
+      - pool_data
+      - params.yaml
+    outs:
+      - data/train_data
+      - data/test_data
+    params:
+      - data_split.data_dir
+      - data_split.test_region
+      - data_split.random_seed
+
+  train:
+    cmd: >
+      python -m src.train
+      --train_data_dir ${train.train_data_dir}
+      --random_seed ${train.random_seed}
+      --valid_pct ${train.valid_pct}
+      --arch ${train.arch}
+      --img_size ${train.img_size}
+      --batch_size ${train.batch_size}
+      --epochs ${train.epochs}
+      --base_lr ${train.base_lr}
+    deps:
+      - src/train.py
+      - data/train_data
+      - params.yaml
+    outs:
+      - models/model.pkl
+      - models/model.pth
+    params:
+      - train.train_data_dir
+      - train.random_seed
+      - train.valid_pct
+      - train.arch
+      - train.img_size
+      - train.batch_size
+      - train.epochs
+      - train.base_lr
+
+  evaluate:
+    cmd: >
+      python -m src.evaluate
+      --test_data_dir ${evaluate.test_data_dir}
+      --model_dir ${evaluate.model_dir}
+      --results_dir ${evaluate.results_dir}
+      --n_samples_to_save ${evaluate.n_samples_to_save}
+    deps:
+      - src/evaluate.py
+      - data/test_data
+      - models/model.pkl
+      - params.yaml
+    outs:
+      - results/evaluate
+    params:
+      - evaluate.test_data_dir
+      - evaluate.model_dir
+      - evaluate.results_dir
+      - evaluate.n_samples_to_save
